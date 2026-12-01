@@ -15,14 +15,32 @@
 ## 2. 給人用的一律是正式版
 Debug 版的臨時金鑰每個容器都不同,換了環境就**無法覆蓋更新**;正式版用自己保管的金鑰,可以一直更新。
 
-## 3. 建立正式金鑰(第一次)
+## 3. 建立正式金鑰(第一次)— 一定要馬上交出 .txt
+
+> **雲端電腦會被回收換新,金鑰只放在電腦裡等於隨時會遺失。** 金鑰遺失 = 已安裝的人永遠無法覆蓋更新(只能備份、移除、重裝)。所以產生金鑰後**同一個回合**就要做完下面三步,**沒做完不准打包正式版**。爸爸不用每次提醒。
+
 ```
 keytool -genkeypair -v -keystore release.keystore -alias release -keyalg RSA -keysize 4096 -validity 36500 \
   -storepass <密碼> -keypass <密碼> -dname "CN=<作者>"
-base64 -w0 release.keystore > release.keystore.b64
+keytool -list -v -keystore release.keystore -storepass <密碼> | grep SHA256   # 指紋
 ```
-- 不 commit、不貼進對話。請爸爸把 `.b64` 內容存成環境的**機密環境變數**(`<APP>_KEYSTORE_B64`,密碼 `<APP>_KEYSTORE_PASSWORD`),並**另外備份金鑰檔**。金鑰遺失 = 已安裝的人永遠無法更新。
-- 記下 SHA-256 指紋(`keytool -list -v -keystore release.keystore`),寫進 build 檔檢查。
+
+1. **做一個 `.txt` 交給爸爸**(放 scratchpad,用 SendUserFile 傳),檔名 `<App名稱>-簽章金鑰.txt`,內容:
+   ```
+   App:<名稱>   套件名稱:<applicationId>   產生日期:<YYYY-MM-DD>
+   別名(alias):release   密碼(store/key):<密碼>
+   SHA-256 指紋:<指紋>
+   環境變數名稱:<APP>_KEYSTORE_B64(密碼另設 <APP>_KEYSTORE_PASSWORD)
+   還原方法:把下面整段 base64 貼到雲端環境的環境變數 <APP>_KEYSTORE_B64(環境選單 → Edit → 環境變數),開新對話即可。
+   ----- base64 -----
+   <base64 -w0 release.keystore 的整段結果>
+   ```
+   請爸爸存到 **Google 雲端硬碟的「App 金鑰」資料夾**(一個 App 一個 .txt)。
+2. **請爸爸把 base64 存成環境變數** `<APP>_KEYSTORE_B64`(和密碼 `<APP>_KEYSTORE_PASSWORD`),換電腦時打包會自動還原。不要叫他把內容貼進對話。
+3. 把指紋寫進 build 檔的檢查,以及該 App 的 `CLAUDE.md`「目前狀態」(只寫指紋前幾碼,不寫密碼和 base64)。
+
+- `.txt`、`.keystore`、`.b64` **絕不 commit**(repo 多半公開)。
+- **以後每次開工**:如果這台電腦找不到金鑰,也沒有環境變數,**不要產生新金鑰**(那會讓已安裝的手機無法更新),先請爸爸用雲端硬碟裡的 `.txt` 設定環境變數。真的找不到,才跟爸爸討論換新金鑰(已安裝的人要先備份、移除、重裝;其他手機不重裝也能互傳檔案)。
 
 ## 4. build.gradle.kts
 照 travel-ledger 的寫法:金鑰從環境變數(base64)或 `local.properties` 讀;`assembleRelease` 前**檢查指紋**,不符就停止。`.gitignore` 至少有 `/local.properties`、`*.keystore`、`*.jks`、`*.b64`、`build/`。
