@@ -46,6 +46,7 @@
 | `工作習慣.md` | **每次開工都讀**:Archie 的對話、畫面、輸入方式、交付規則 |
 | `專案分配.md` | 想知道哪個 App 在哪個 Claude 專案、哪個 repo 時 |
 | `搬家交代.md` | Archie 要把對話搬到專案、請你讀它的時候 |
+| `搬家進度.md` | Archie 問搬家做到哪裡時 |
 | `打包APK.md` | 要做 Android APK 給人安裝時 |
 | `iPhone交接.md` | **只在需要 iPhone 版時**:該 App 的 `CLAUDE.md` 寫「iPhone 版:需要」,或爸爸說要做 |
 | `新App的CLAUDE.md範本.md` | 開新 App 時,照這個建立該 repo 的 `CLAUDE.md` |
